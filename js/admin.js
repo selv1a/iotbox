@@ -146,7 +146,7 @@
       .from('orders')
       .select(`
         *,
-        profiles(full_name),
+        profiles(full_name, phone),
         order_items (
           qty, price, products(name, sku)
         )
@@ -178,7 +178,7 @@
     const feeBlock = ord.shipping_address ? `
           <div style="text-align:right; font-size:0.9rem; margin-top:8px;">
             Subtotal: ${fmt(ord.subtotal != null ? ord.subtotal : ord.total - (ord.shipping_fee || 0))}<br>
-            Ongkir: ${Number(ord.shipping_fee) ? fmt(ord.shipping_fee) : 'GRATIS'}
+            Ongkir: ${Number(ord.shipping_fee) ? fmt(ord.shipping_fee) : 'GRATIS'}${Number(ord.discount) > 0 ? '<br>Diskon' + (ord.coupon_code ? ' (' + esc2(ord.coupon_code) + ')' : '') + ': -' + fmt(ord.discount) : ''}
           </div>` : '';
     const container = document.getElementById('printable-invoice');
     if (container) {
@@ -572,6 +572,7 @@
           <td>${new Date(o.created_at).toLocaleString('id-ID')}</td>
           <td>
             <button class="btn btn-outline btn-sm" onclick="openInvoiceModal('${o.id}')">🧾 Struk / Nota</button>
+            ${['paid', 'shipped'].includes(currentStatus) ? `<button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="downloadLabelPDF('${o.id}')">📦 Label Kirim</button>` : ''}
           </td>
         </tr>
       `;

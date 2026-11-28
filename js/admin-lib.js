@@ -45,7 +45,11 @@
   const isRevenue = (o) => REVENUE_STATUSES.indexOf(o.status) !== -1;
   const items = (o) => (Array.isArray(o.order_items) ? o.order_items : []);
   const orderSubtotal = (o) => items(o).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
-  const orderShipping = (o) => Math.max(0, (Number(o.total) || 0) - orderSubtotal(o));
+  const orderDiscount = (o) => Math.max(0, Number(o.discount) || 0);
+  // ongkir: pakai kolom shipping_fee bila ada; pesanan lama (tanpa kolom itu) dihitung dari selisih total
+  const orderShipping = (o) => (o.shipping_fee != null ? Math.max(0, Number(o.shipping_fee) || 0)
+    : Math.max(0, (Number(o.total) || 0) - orderSubtotal(o) + orderDiscount(o)));
+  const PAY_LABEL = { qr: 'Scan QR (QRIS)', cod: 'Bayar di tempat (COD)' };
   const orderItemCount = (o) => items(o).reduce((s, it) => s + (Number(it.qty) || 0), 0);
   const customerName = (o) => (o.profiles && o.profiles.full_name) || 'Pelanggan';
   const productName = (it) => (it.products && it.products.name) || 'Produk dihapus';
@@ -256,7 +260,19 @@
   }
 
   // ---------- struk PDF (80 mm, ala struk kasir) ----------
-  const pdfSafe = (s) => String(s == null ? '' : s).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '?');   // font bawaan PDF hanya Latin-1
+  // Font bawaan PDF hanya mengenal Latin-1: emoji dibuang, tanda baca khas diganti padanannya, huruf beraksen
+  // diubah ke huruf dasar; huruf non-Latin (mis. kanji/Arab) yang tak bisa dicetak menjadi "?".
+  const PDF_MAP = { '\u2018': "'", '\u2019': "'", '\u201C': '"', '\u201D': '"', '\u2013': '-', '\u2014': '-', '\u2212': '-', '\u2026': '...', '\u2022': '*', '\u00D7': 'x', '\u2192': '->', '\u20AC': 'EUR', '\u00A0': ' ', '\u200B': '' };
+  function pdfSafe(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\p{Extended_Pictographic}\uFE0E\uFE0F\u200D\u20E3]/gu, '')
+      .replace(/[\u2018\u2019\u201C\u201D\u2013\u2014\u2212\u2026\u2022\u00D7\u2192\u20AC\u00A0\u200B]/g, (c) => PDF_MAP[c])
+      .replace(/[^\x20-\x7E\u00A1-\u00FF]/gu, (c) => {
+        const b = c.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+        return /^[\x20-\x7E]+$/.test(b) ? b : (/[\s\p{C}]/u.test(c) ? ' ' : '?');
+      })
+      .replace(/ {2,}/g, ' ').trim();
+  }
 
   function buildReceipt(jsPDF, order, shop) {
     shop = Object.assign({ name: 'IoTBox', tagline: 'Toko Komponen IoT' }, shop || {});
@@ -284,7 +300,14 @@
       row('Tanggal', dateTimeId(order.created_at));
       row('Pelanggan', customerName(order));
       row('Status', STATUS_LABEL[order.status] || order.status);
+      if (order.payment_method) row('Pembayaran', PAY_LABEL[order.payment_method] || order.payment_method);
       if (order.tracking_no) row('No. Resi', order.tracking_no);
+      if (order.shipping_address) {
+        doc.setFont('helvetica', 'bold'); put('Dikirim ke', M, y); y += 3.8;
+        doc.setFont('helvetica', 'normal');
+        doc.splitTextToSize(pdfSafe(order.shipping_address), IW).forEach((ln) => { put(ln, M, y); y += 3.6; });
+        y += 1;
+      }
       dash();
 
       doc.setFontSize(8.5);
@@ -300,7 +323,8 @@
 
       doc.setFontSize(8.5);
       row('Subtotal', rupiah(orderSubtotal(order)));
-      row('Ongkos kirim', rupiah(orderShipping(order)));
+      row('Ongkos kirim', orderShipping(order) ? rupiah(orderShipping(order)) : 'GRATIS');
+      if (orderDiscount(order) > 0) row('Diskon' + (order.coupon_code ? ' (' + order.coupon_code + ')' : ''), '-' + rupiah(orderDiscount(order)));
       y += 1.5;
       doc.setFontSize(10.5);
       row('TOTAL', rupiah(order.total), true);
@@ -317,6 +341,71 @@
     const height = Math.max(90, Math.ceil(draw(probe)));
     const doc = new jsPDF({ unit: 'mm', format: [W, height] });
     draw(doc);
+    return doc;
+  }
+
+  // ---------- surat jalan / label pengiriman (A6, siap tempel di paket) ----------
+  function buildShippingLabel(jsPDF, order, shop) {
+    shop = Object.assign({ name: 'IoTBox', address: 'Jl. Adhyaksa No. 2, Sungai Miai, Banjarmasin Utara, Kota Banjarmasin' }, shop || {});
+    const W = 105, H = 148, M = 6, IW = W - 2 * M;
+    const doc = new jsPDF({ unit: 'mm', format: [W, H] });
+    const put = (t, x, yy, o) => doc.text(pdfSafe(t), x, yy, o);
+    const lines = (t, w) => doc.splitTextToSize(pdfSafe(t), w);
+    let y = M + 3;
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); put('SURAT JALAN / LABEL PENGIRIMAN', M, y);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); put(shop.name, W - M, y, { align: 'right' });
+    y += 2.5; doc.setLineWidth(0.5); doc.line(M, y, W - M, y); y += 6;
+
+    // resi
+    doc.setLineWidth(0.4); doc.rect(M, y, IW, 17);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); put('NOMOR RESI', M + 2.5, y + 4.5);
+    doc.setFont('courier', 'bold'); doc.setFontSize(order.tracking_no ? 17 : 11);
+    put(order.tracking_no || '(resi belum diisi)', M + 2.5, y + 12.5);
+    y += 17 + 4;
+
+    // COD: kurir wajib menagih
+    if (order.payment_method === 'cod') {
+      doc.setFillColor(0, 0, 0); doc.rect(M, y, IW, 10, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      put('COD - TAGIH ' + rupiah(order.total), W / 2, y + 6.8, { align: 'center' });
+      doc.setTextColor(0, 0, 0); y += 10 + 4;
+    }
+
+    // penerima
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); put('KEPADA', M, y); y += 4.5;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); lines(customerName(order), IW).slice(0, 2).forEach((ln) => { put(ln, M, y); y += 5.4; });
+    const phone = order.profiles && order.profiles.phone;
+    if (phone) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); put('Telp: ' + phone, M, y); y += 5; }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    lines(order.shipping_address || '(alamat tidak tersimpan)', IW).slice(0, 6).forEach((ln) => { put(ln, M, y); y += 4.6; });
+    y += 2;
+
+    // pengirim
+    doc.setLineDashPattern([0.8, 0.8], 0); doc.setLineWidth(0.2); doc.line(M, y, W - M, y); doc.setLineDashPattern([], 0); y += 4.5;
+    doc.setFontSize(7); put('DARI', M, y); y += 4;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); put(shop.name, M, y); y += 4;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+    lines(shop.address, IW).slice(0, 3).forEach((ln) => { put(ln, M, y); y += 3.6; });
+    y += 2;
+    doc.setLineDashPattern([0.8, 0.8], 0); doc.line(M, y, W - M, y); doc.setLineDashPattern([], 0); y += 4.5;
+
+    // isi paket
+    const its = items(order), total = orderItemCount(order), footerY = H - M - 9;
+    doc.setFontSize(7); put('ISI PAKET (' + total + ' pcs)', M, y); y += 4;
+    doc.setFontSize(8.5);
+    const room = Math.max(1, Math.floor((footerY - y) / 4));
+    its.slice(0, room < its.length ? room - 1 : room).forEach((it) => {
+      put(it.qty + ' x ' + productName(it), M, y, { maxWidth: IW }); y += 4;
+    });
+    if (room < its.length) { put('+ ' + (its.length - room + 1) + ' jenis barang lain (lihat struk)', M, y); y += 4; }
+
+    // kaki
+    y = footerY + 3;
+    doc.setLineWidth(0.3); doc.line(M, footerY, W - M, footerY);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+    put('Pesanan #' + shortId(order.id) + '  |  ' + dateTimeId(order.created_at) + (order.distance_km ? '  |  ' + order.distance_km + ' km' : ''), M, y);
+    put('Mudah pecah / elektronik - mohon ditangani hati-hati.', M, y + 3.8);
     return doc;
   }
 
@@ -410,9 +499,9 @@
   return {
     REVENUE_STATUSES, STATUS_LABEL, NEXT_STATUS, COMPLAINT_LABEL, COMPLAINT_CATEGORY, PALETTE, MONTHS, STOCK_LABEL,
     esc, rupiah, shortId, fmtShort, dayKey, dateTime, dateTimeId, dateIndo,
-    isRevenue, orderSubtotal, orderShipping, orderItemCount, customerName, productName,
+    isRevenue, orderSubtotal, orderShipping, orderDiscount, orderItemCount, customerName, productName,
     csvCell, toCSV, filterByRange, csvOrders, csvOrderItems, csvDaily, csvProductSales, csvProducts, csvComplaints,
     summarize, coPurchase, stockForecast, stockStatus,
-    niceMax, barChartSVG, donutSVG, donutHTML, hbarHTML, pdfSafe, buildReceipt,
+    niceMax, barChartSVG, donutSVG, donutHTML, hbarHTML, pdfSafe, buildReceipt, buildShippingLabel,
   };
 });

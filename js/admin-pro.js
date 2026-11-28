@@ -10,7 +10,7 @@
 
   const $ = (id) => document.getElementById(id);
   const say = (m) => (typeof window.showToast === 'function' ? window.showToast(m) : alert(m));
-  const SELECT = '*, profiles(full_name), order_items(product_id, qty, price, products(name, sku, category))';
+  const SELECT = '*, profiles(full_name, phone), order_items(product_id, qty, price, products(name, sku, category))';
 
   const state = { orders: [], products: [], complaints: [], days: 30 };
 
@@ -200,6 +200,14 @@
     }
     if (!order) { say('Data struk tidak ditemukan.'); return; }
     A.buildReceipt(J, order, { name: 'IoTBox', tagline: 'Toko Komponen IoT' }).save('struk-' + A.shortId(order.id) + '.pdf');
+  };
+
+  // ---------- label pengiriman PDF ----------
+  window.downloadLabelPDF = async function (orderId) {
+    const J = getJsPDF(); if (!J) return;
+    const { data: order } = await sb.from('orders').select(SELECT).eq('id', orderId).single();
+    if (!order) { say('Data pesanan tidak ditemukan.'); return; }
+    A.buildShippingLabel(J, order, { name: 'IoTBox' }).save('label-' + A.shortId(order.id) + '.pdf');
   };
 
   // ---------- init & event ----------

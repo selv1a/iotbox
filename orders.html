@@ -32,6 +32,8 @@
 <script src="js/site.js"></script>
 <script src="js/common.js"></script>
 <script src="js/shipping.js"></script>
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/admin-lib.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('orders-container');
@@ -45,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cancelled: { t: 'Dibatalkan',         c: '#991b1b', b: '#fef2f2', step: -1 },
   };
   const STEPS = ['Dibuat', 'Dibayar', 'Dikirim', 'Selesai'];
-  let uid = null;
+  let uid = null, cache = [], myName = '';
 
   const timeline = (st) => {
     if (st.step < 0) return '';
@@ -71,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ord.status === 'pending' && ord.payment_method === 'qr') acts.push('<a href="checkout.html?order=' + esc(ord.id) + '" class="btn btn-primary btn-sm">Lanjut Bayar (Scan QR)</a>');
     if (ord.status === 'pending') acts.push('<button class="btn btn-outline btn-sm" data-act="cancel" data-id="' + esc(ord.id) + '">Batalkan Pesanan</button>');
     if (ord.status === 'shipped') acts.push('<button class="btn btn-primary btn-sm" data-act="received" data-id="' + esc(ord.id) + '">✓ Pesanan Diterima</button>');
+    if (['paid', 'shipped', 'completed'].includes(ord.status)) acts.push('<button class="btn btn-outline btn-sm" data-act="receipt" data-id="' + esc(ord.id) + '">🧾 Unduh Struk (PDF)</button>');
     if (ord.status !== 'pending' && ord.status !== 'cancelled') acts.push('<a href="keluhan.html?order=' + esc(ord.id) + '" class="btn btn-outline btn-sm">Ada kendala? Kirim keluhan</a>');
     return '<div class="order-card" style="border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; background:#fff;">' +
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #f3e3d9; padding-bottom:10px; margin-bottom:14px;">' +
@@ -93,6 +96,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const { data: orders, error } = await supabaseClient.from('orders').select('*, order_items ( qty, price, products ( name ) )').eq('user_id', uid).order('created_at', { ascending: false });
       if (error) throw error;
       if (!orders || !orders.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📦</div>Belum ada transaksi.<br><br><a href="shop.html" class="btn btn-primary btn-sm">Mulai Belanja</a></div>'; return; }
+      cache = orders;
+      try {
+        const { data: pr } = await supabaseClient.from('profiles').select('full_name').eq('id', uid).single();
+        myName = (pr && pr.full_name) || session.user.user_metadata?.full_name || session.user.email || '';
+      } catch (e) { myName = session.user.email || ''; }
       container.innerHTML = orders.map(card).join('');
     } catch (err) {
       console.error('Error load orders:', err);
@@ -103,6 +111,16 @@ document.addEventListener('DOMContentLoaded', () => {
   container.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, act = b.dataset.act;
+    if (act === 'receipt') {
+      const ord = cache.find((o) => o.id === id);
+      const J = window.jspdf && window.jspdf.jsPDF;
+      if (!ord || !J || !window.AdminLib) { alert('Struk belum bisa dibuat. Muat ulang halaman lalu coba lagi.'); return; }
+      try {
+        AdminLib.buildReceipt(J, Object.assign({}, ord, { profiles: { full_name: myName || 'Pelanggan' } }), { name: 'IoTBox', tagline: 'Toko Komponen IoT' })
+          .save('struk-' + AdminLib.shortId(ord.id) + '.pdf');
+      } catch (err) { console.error(err); alert('Gagal membuat struk: ' + err.message); }
+      return;
+    }
     if (act === 'cancel' && !confirm('Batalkan pesanan ini? Stok akan dikembalikan.')) return;
     if (act === 'received' && !confirm('Pesanan sudah kamu terima dengan baik?')) return;
     b.disabled = true;
