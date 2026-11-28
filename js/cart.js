@@ -54,22 +54,20 @@ async function renderCart() {
   // 3. Render Item Keranjang
   if (list) {
     list.innerHTML = cart.map((item, i) => `
-      <div class="cart-item" style="display:flex; align-items:center; justify-content:space-between; padding:16px; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:12px; background:#fff;">
-        <div style="display:flex; align-items:center; gap:16px;">
-          <img src="${item.image_url}" alt="${item.name}" onerror="onImgError(this, '${(item.name || 'Produk').replace(/'/g, '')}')" style="width:64px; height:64px; object-fit:contain; background:#fff; border:1px solid #f1f5f9; border-radius:8px;">
-          <div>
-            <div style="font-weight:600; font-size:1rem; color:#1e293b;">${item.name}</div>
-            <div style="font-size:0.85rem; color:#64748b; margin-top:2px;">${item.store || 'IoTBox Store'}</div>
-            <div style="font-weight:700; color:#059669; margin-top:4px;">${formatRupiah(item.price)}</div>
-          </div>
+      <div class="cart-item">
+        <img src="${item.image_url}" alt="${item.name}" onerror="onImgError(this, '${(item.name || 'Produk').replace(/'/g, '')}')">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-store">${item.store || 'IoTBox Store'}</div>
+          <div class="cart-item-price">${formatRupiah(item.price)}</div>
         </div>
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div class="qty-control" style="display:flex; align-items:center; gap:8px;">
-            <button data-action="minus" data-idx="${i}" type="button" style="padding:4px 10px;">−</button>
+        <div class="cart-item-actions">
+          <div class="qty-control">
+            <button data-action="minus" data-idx="${i}" type="button" aria-label="Kurangi jumlah">−</button>
             <span>${item.qty}</span>
-            <button data-action="plus" data-idx="${i}" type="button" style="padding:4px 10px;">+</button>
+            <button data-action="plus" data-idx="${i}" type="button" aria-label="Tambah jumlah">+</button>
           </div>
-          <button class="btn btn-danger btn-sm" data-action="remove" data-idx="${i}" type="button" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Hapus</button>
+          <button class="cart-remove" data-action="remove" data-idx="${i}" type="button">Hapus</button>
         </div>
       </div>
     `).join('');

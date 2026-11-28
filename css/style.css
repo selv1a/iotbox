@@ -397,3 +397,22 @@ footer.container { margin-top: 60px; justify-content: center; text-align: center
 body:has(> footer.container) { min-height: 100vh; display: flex; flex-direction: column; }
 body:has(> footer.container) > main { flex: 1 0 auto; width: 100%; }
 body:has(> footer.container) > footer.container { margin-top: 60px; width: 100%; }
+
+/* ---------- Keranjang: rapi di layar kecil ---------- */
+#cart-list { max-width: 100%; }
+.cart-item { flex-wrap: wrap; max-width: 100%; }
+.cart-item-info { flex: 1 1 140px; overflow-wrap: anywhere; }
+.cart-item-name { font-size: 1rem; color: var(--text, #1e293b); }
+.cart-item-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
+.cart-item .qty-control { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 3px; background: rgba(255, 255, 255, 0.7); }
+.cart-item .qty-control button { width: 36px; height: 36px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 1.1rem; cursor: pointer; padding: 0; }
+.cart-item .qty-control button:hover { background: rgba(232, 80, 28, 0.12); }
+.cart-item .qty-control span { min-width: 26px; text-align: center; font-weight: 700; }
+.cart-remove { border: 0; border-radius: 10px; background: #ef4444; color: #fff; font: 600 0.85rem inherit; padding: 10px 14px; cursor: pointer; }
+#cart-summary { flex-wrap: wrap; gap: 14px; }
+#cart-summary .btn { flex: 1 1 180px; text-align: center; }
+@media (max-width: 560px) {
+  .cart-item { gap: 12px; padding: 12px; }
+  .cart-item img { width: 56px; height: 56px; }
+  .cart-item-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+}
