@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — IOTBOX</title>
+<meta name="description" content="Pertanyaan yang sering diajukan tentang memesan, ongkir, pembayaran, dan akun di IOTBOX.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="pg page-loaded has-l-top" style="opacity:1">
+
+<main class="pg-main">
+  <p class="pg-kicker">Bantuan</p>
+  <h1>Pertanyaan yang sering ditanyakan.</h1>
+  <p class="pg-lead">Jawaban singkat seputar memesan, ongkir, pembayaran, dan akun. Tidak menemukan jawabanmu? Kirim lewat formulir keluhan.</p>
+<p class="faq-group">Memesan</p><details><summary>Bagaimana cara memesan?</summary><div><p>Pilih produk, tekan <b>Tambah ke Tas</b>, buka tas belanja, lalu lanjut ke checkout. Isi alamat dan tentukan lokasi di peta, pilih metode bayar, lalu konfirmasi. Kamu perlu masuk ke akun dulu.</p></div></details>
+<details><summary>Metode pembayaran apa yang tersedia?</summary><div><p>Scan QR (QRIS simulasi) dan bayar di tempat (COD). Pembayaran QR di web ini hanya simulasi, tidak ada uang sungguhan.</p></div></details>
+<details><summary>Berapa lama batas waktu bayar via QR?</summary><div><p>30 menit sejak pesanan dibuat. Lewat dari itu pesanan dibatalkan otomatis dan stok dikembalikan.</p></div></details>
+<details><summary>Bagaimana memakai kode promo?</summary><div><p>Masukkan kode di kolom <b>Kode Promo</b> pada halaman checkout setelah lokasi pengantaran dipilih. Setiap kode punya syarat sendiri, misalnya minimal belanja, kuota, masa berlaku, atau hanya sekali per akun.</p></div></details>
+<p class="faq-group">Ongkir &amp; pengiriman</p><details><summary>Bagaimana ongkir dihitung?</summary><div><p>Ongkir = tarif dasar + tarif per km × jarak dari toko ke lokasimu. Tarif bisa berubah sewaktu-waktu; angka pasti selalu tampil di checkout sebelum kamu membayar.</p></div></details>
+<details><summary>Kapan gratis ongkir?</summary><div><p>Saat total belanja produk mencapai batas gratis ongkir. Batas ini ditampilkan di checkout, lengkap dengan selisih yang masih kurang.</p></div></details>
+<details><summary>Berapa lama pesanan sampai?</summary><div><p>Estimasi bergantung jarak: sekitar 1 hari untuk jarak dekat, sampai beberapa hari untuk jarak jauh. Perkiraan tanggalnya tampil di checkout dan di halaman pesananmu. Ada batas jangkauan pengiriman dari toko.</p></div></details>
+<details><summary>Di mana nomor resi?</summary><div><p>Di halaman <a href="orders.html">Pesanan Saya</a>, begitu admin mengirim pesananmu.</p></div></details>
+<p class="faq-group">Setelah memesan</p><details><summary>Bisakah saya membatalkan pesanan?</summary><div><p>Bisa, selama pesanan masih <b>Menunggu Pembayaran</b>, lewat tombol Batalkan Pesanan di halaman Pesanan Saya. Stok dan kuota kupon ikut dikembalikan.</p></div></details>
+<details><summary>Bagaimana menyelesaikan pesanan?</summary><div><p>Setelah barang tiba, tekan <b>Pesanan Diterima</b> di halaman Pesanan Saya.</p></div></details>
+<details><summary>Barang rusak atau tidak sesuai, bagaimana?</summary><div><p>Kirim keluhan lewat <a href="keluhan.html">formulir keluhan</a> dan sertakan pesanan terkait. Admin akan membalas di sana.</p></div></details>
+<p class="faq-group">Akun</p><details><summary>Saya lupa kata sandi.</summary><div><p>Buka halaman <a href="login.html">Masuk</a>, tekan <b>Lupa kata sandi?</b>, masukkan email akunmu, lalu ikuti tautan yang dikirim ke email. Periksa juga folder spam.</p></div></details>
+<details><summary>Apa itu daftar favorit?</summary><div><p>Tekan ikon ♡ pada produk untuk menyimpannya, lalu di katalog centang <b>Favorit saja</b> untuk melihat daftarnya. Favorit disimpan di browser perangkat yang kamu pakai.</p></div></details>
+
+  <div class="pg-btns"><a class="pg-btn" href="keluhan.html">Kirim keluhan / pertanyaan</a></div>
+</main>
+
+<footer class="pg-footer">
+  <span>© 2026 IOTBOX. Dibuat untuk tugas E-Commerce.</span>
+  <nav aria-label="Tautan bawah"><a href="tentang.html">Tentang</a><a href="faq.html">FAQ</a><a href="privasi.html">Privasi</a><a href="keluhan.html">Bantuan</a></nav>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

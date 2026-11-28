@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dasbor Admin — IoTBox</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin-pro.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="../css/shipping.css">
+<style>
+  /* Styling tambahan khusus elemen interaktif admin */
+  .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .analytics-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; backdrop-filter: blur(12px); }
+  .analytics-card .title { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .analytics-card .value { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: var(--accent-strong, #38bdf8); margin: 6px 0 2px; }
+  .analytics-card .subtext { font-size: 0.78rem; color: var(--text-faint); }
+  
+  .filter-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-input { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); padding: 8px 12px; font-size: 0.85rem; }
+  
+  /* Cetak langsung dari halaman (Ctrl+P): hanya struk yang tampil */
+  @media print {
+    body { background: #fff !important; opacity: 1 !important; animation: none !important; transform: none !important; }
+    .navbar, .admin-shell, #product-modal, #store-modal, #toast, .no-print { display: none !important; }
+    #invoice-modal { position: static !important; display: block !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; }
+    #invoice-modal .modal-box { max-width: none !important; max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; background: #fff !important; backdrop-filter: none !important; padding: 0 !important; }
+    #printable-invoice { padding: 0 !important; color: #000 !important; }
+  }
+</style>
+<link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+</head>
+<body>
+
+<nav class="navbar no-print">
+  <div class="navbar-inner">
+    <a href="../index.html" class="brand">IOTBOX</a>
+    <div class="nav-links" style="margin-left:auto;">
+      <span style="color:var(--text-muted); font-size:0.85rem;">Admin: <strong id="admin-name" style="color:var(--text)"></strong></span>
+      <button class="linklike" id="logout-btn-admin">Keluar</button>
+    </div>
+  </div>
+</nav>
+
+<div class="admin-shell no-print">
+  <aside class="admin-sidebar is-open" id="admin-sidebar">
+    <span class="role-tag">● ADMIN PANEL</span>
+    <nav class="admin-nav">
+      <button class="active" data-panel="overview" title="Ringkasan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Ringkasan</span></button>
+      <button data-panel="analytics" title="Analitik & Laporan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lbl">Analitik & Laporan</span></button>
+      <button data-panel="orders" title="Pesanan & Struk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="lbl">Pesanan & Struk</span></button>
+      <button data-panel="products" title="Produk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg><span class="lbl">Produk</span></button>
+      <button data-panel="reviews" title="Ulasan & Keluhan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Ulasan & Keluhan</span></button>
+      <button data-panel="users" title="Pengguna"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2 .8 3.5 2.8 3.5 6"/></svg><span class="lbl">Pengguna</span></button>
+      <button data-panel="coupons" title="Kupon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 002-2V6h14v1a2 2 0 000 4v2a2 2 0 000 4v1H5v-1a2 2 0 00-2-2z" transform="translate(0 0)"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg><span class="lbl">Kupon</span></button>
+      <button data-panel="settings" title="Pengiriman"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="lbl">Pengiriman</span></button>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+
+    <!-- PANEL 1: OVERVIEW -->
+    <section class="admin-panel active" id="panel-overview">
+      <h2>Ringkasan Platform</h2>
+      <p class="sub">Gambaran umum operasional IoTBox saat ini.</p>
+      <div class="stat-row">
+        <div class="stat-card"><div class="num" id="stat-products">—</div><div class="label">Total Produk</div></div>
+        <div class="stat-card"><div class="num" id="stat-users">—</div><div class="label">Total Pelanggan</div></div>
+        <div class="stat-card"><div class="num" id="stat-orders">—</div><div class="label">Total Pesanan</div></div>
+      </div>
+      <div id="ov-extra"><div class="ap-loading">Memuat ringkasan…</div></div>
+    </section>
+
+    <!-- PANEL 2: ANALYTICS & REPORTS -->
+    <section class="admin-panel" id="panel-analytics">
+      <h2>Dasbor Analitik Penjualan</h2>
+      <p class="sub">Statistik performa transaksi dan ekspor rekapitulasi data.</p>
+      
+      <div id="an-root"><div class="ap-loading">Memuat analitik…</div></div>
+    </section>
+
+    <!-- PANEL 3: ORDERS & INVOICE -->
+    <section class="admin-panel" id="panel-orders">
+      <h2>Kelola Pesanan & Struk Nota</h2>
+      <p class="sub">Update status pengiriman dan cetak nota transaksi pelanggan.</p>
+      
+      <div class="filter-group">
+        <input type="text" id="order-search-input" class="filter-input" placeholder="Cari Kode Order / Nama User...">
+        <select id="order-status-filter" class="filter-input">
+          <option value="all">Semua Status</option>
+          <option value="pending">Menunggu Bayar (Pending)</option>
+          <option value="paid">Dibayar (Paid)</option>
+          <option value="shipped">Dikirim (Shipped)</option>
+          <option value="completed">Selesai (Completed)</option>
+          <option value="cancelled">Dibatalkan (Cancelled)</option>
+        </select>
+      </div>
+
+      <div class="ap-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Kode/ID</th>
+            <th>Pengguna</th>
+            <th>Total Bayar</th>
+            <th>Status</th>
+            <th>Waktu</th>
+            <th>Aksi Struk</th>
+          </tr>
+        </thead>
+        <tbody id="order-table-body"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- PANEL 4: PRODUCTS -->
+    <section class="admin-panel" id="panel-products">
+      <h2>Kelola Produk</h2>
+      <p class="sub">Tambah, ubah, atau hapus produk komponen IoT.</p>
+      <div class="table-toolbar">
+        <span></span>
+        <button class="btn btn-primary btn-sm" id="add-product-btn">+ Tambah Produk</button>
+      </div>
+      <div class="ap-scroll">
+      <table class="data-table">
+        <thead><tr><th>Gambar</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+        <tbody id="product-table-body"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- PANEL 6: REVIEWS & COMPLAINTS -->
+    <section class="admin-panel" id="panel-reviews">
+      <h2>Ulasan & Keluhan Pelanggan</h2>
+      <p class="sub">Tanggapi keluhan pembeli dan moderasi ulasan produk.</p>
+
+      <h3 style="margin:18px 0 10px;">Keluhan Pelanggan</h3>
+      <div id="cp-root"><div class="ap-loading">Memuat keluhan…</div></div>
+
+      <h3 style="margin:30px 0 10px;">Ulasan Produk</h3>
+      <div class="ap-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Produk</th>
+            <th>Pengguna</th>
+            <th>Rating</th>
+            <th>Ulasan / Keluhan</th>
+            <th>Waktu</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="review-table-body"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- PANEL 7: USERS -->
+    <section class="admin-panel" id="panel-users">
+      <h2>Pengguna</h2>
+      <p class="sub">Daftar akun terdaftar (pelanggan dan admin). Admin bisa mengubah peran pengguna.</p>
+      <div class="ap-scroll">
+      <table class="data-table">
+        <thead><tr><th>Nama</th><th>Peran</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+        <tbody id="user-table-body"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- PANEL: KUPON -->
+    <section class="admin-panel" id="panel-coupons">
+      <h2>Kupon & Kode Promo</h2>
+      <p class="sub">Buat kode diskon untuk pelanggan. Potongan dihitung ulang di server saat pesanan dibuat.</p>
+      <div class="ap-card ap-stack">
+        <h3>Tambah Kupon</h3>
+        <div class="ap-grid-2">
+          <label class="ap-lbl">Kode <input id="cp-code" class="ap-input" maxlength="24" placeholder="HEMAT10" style="text-transform:uppercase"></label>
+          <label class="ap-lbl">Jenis
+            <select id="cp-kind" class="ap-input"><option value="percent">Diskon persen (%)</option><option value="fixed">Potongan rupiah</option><option value="freeship">Gratis ongkir</option></select></label>
+          <label class="ap-lbl"><span id="cp-value-lbl">Nilai (%)</span> <input id="cp-value" type="number" min="1" class="ap-input" placeholder="10"></label>
+          <label class="ap-lbl">Minimal belanja (Rp) <input id="cp-min" type="number" min="0" step="5000" class="ap-input" value="0"></label>
+          <label class="ap-lbl">Maks. potongan (Rp, opsional) <input id="cp-max" type="number" min="1" step="1000" class="ap-input"></label>
+          <label class="ap-lbl">Kuota pemakaian (kosong = tanpa batas) <input id="cp-quota" type="number" min="1" class="ap-input"></label>
+          <label class="ap-lbl">Berlaku sampai (opsional) <input id="cp-exp" type="date" class="ap-input"></label>
+          <label class="ap-lbl">Deskripsi <input id="cp-desc" class="ap-input" maxlength="100" placeholder="Diskon 10% semua produk"></label>
+        </div>
+        <label style="display:flex; gap:8px; align-items:center; font-size:0.86rem; margin-top:8px;"><input type="checkbox" id="cp-once" checked> Hanya sekali per akun</label>
+        <div class="ap-actions" style="margin-top:12px;"><button type="button" class="btn btn-primary" id="cp-save">Simpan Kupon</button></div>
+        <div class="ap-hint" id="cp-msg" style="margin-top:8px; font-weight:600;"></div>
+      </div>
+      <div class="ap-scroll" style="margin-top:16px;">
+        <table class="data-table">
+          <thead><tr><th>Kode</th><th>Jenis</th><th>Syarat</th><th>Terpakai</th><th>Berlaku</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="coupon-table-body"><tr><td colspan="7" class="ap-loading">Memuat kupon…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 8: PENGATURAN PENGIRIMAN -->
+    <section class="admin-panel" id="panel-settings">
+      <h2>Pengaturan Pengiriman</h2>
+      <p class="sub">Tentukan titik toko dan tarif ongkir. Ongkir pelanggan dihitung dari jarak ke titik ini.</p>
+
+      <div class="ap-card">
+        <h3>Titik Toko</h3>
+        <div class="ap-grid-2" style="margin-bottom:12px;">
+          <label class="ap-lbl">Nama toko <input id="st-name" class="ap-input" maxlength="60"></label>
+          <label class="ap-lbl">Alamat toko <input id="st-address" class="ap-input" maxlength="200"></label>
+        </div>
+        <div id="st-picker"></div>
+        <p class="ap-hint" style="margin-top:8px;">Koordinat terpilih: <b id="st-coord">—</b> (cari alamat atau geser pin sampai tepat di lokasi toko)</p>
+      </div>
+
+      <div class="ap-card ap-stack">
+        <h3>Tarif Ongkir</h3>
+        <p class="ap-hint">Ongkir = tarif dasar + (tarif per km × jarak). Gratis jika belanja mencapai batas.</p>
+        <div class="ap-grid-2">
+          <label class="ap-lbl">Tarif dasar (Rp) <input id="st-base" type="number" min="0" step="500" class="ap-input"></label>
+          <label class="ap-lbl">Tarif per km (Rp) <input id="st-perkm" type="number" min="0" step="500" class="ap-input"></label>
+          <label class="ap-lbl">Gratis ongkir mulai belanja (Rp) <input id="st-free" type="number" min="0" step="5000" class="ap-input"></label>
+          <label class="ap-lbl">Jangkauan maksimal (km) <input id="st-max" type="number" min="1" class="ap-input"></label>
+        </div>
+        <div class="ap-scroll" style="margin-top:14px;">
+          <table class="data-table" style="min-width:0;"><thead><tr><th>Jarak</th><th>Ongkir</th><th>Estimasi tiba</th></tr></thead><tbody id="st-examples"></tbody></table>
+        </div>
+        <div class="ap-actions" style="margin-top:14px;"><button type="button" class="btn btn-primary" id="st-save">Simpan Pengaturan</button></div>
+        <div class="ap-hint" id="st-msg" style="margin-top:8px; font-weight:600;"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: Cetak Struk Nota Invoice -->
+<div class="modal-overlay" id="invoice-modal">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-header no-print">
+      <h3>Struk Nota Pembelian</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+    <div id="printable-invoice" style="padding:10px;">
+      <!-- Isi Struk Nota Dinamis -->
+    </div>
+    <div class="modal-footer no-print" style="margin-top:20px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" data-close-modal>Tutup</button>
+      <button type="button" class="btn btn-outline" onclick="downloadReceiptPDF(window.__invoiceOrderId)">📄 Unduh PDF</button>
+      <button type="button" class="btn btn-primary" onclick="printInvoice()">🖨️ Cetak</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Product -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="product-modal-title">Tambah Produk</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    </div>
+
+    <form id="product-form" style="display:flex; flex-direction:column; height:100%; overflow:hidden; margin:0;">
+      <div class="modal-body-scroll">
+        <div class="form-row-2">
+          <div>
+            <div class="field"><label>Nama Produk *</label><input type="text" id="product-name" required placeholder="Contoh: ESP32 Wi-Fi Board"></div>
+            <div class="field"><label>SKU Produk</label><input type="text" id="product-sku" placeholder="misal: MCU-ESP32-01"></div>
+            <div class="field">
+              <label>Kategori *</label>
+              <select id="product-category" required>
+                <option value="Mikrokontroler">Mikrokontroler</option>
+                <option value="Sensor">Sensor</option>
+                <option value="Aktuator & Modul">Aktuator & Modul</option>
+                <option value="Komunikasi">Komunikasi</option>
+                <option value="Display">Display</option>
+                <option value="Catu Daya">Catu Daya</option>
+                <option value="Aksesoris">Aksesoris</option>
+              </select>
+            </div>
+            <div class="form-row-2">
+              <div class="field"><label>Harga (Rp) *</label><input type="number" id="product-price" min="0" required placeholder="65000"></div>
+              <div class="field"><label>Stok *</label><input type="number" id="product-stock" min="0" required placeholder="50"></div>
+            </div>
+          </div>
+          <div>
+            <div class="field"><label>URL / Path Gambar *</label><input type="text" id="product-image" required placeholder="images/products/MCU-ESP32.jpg"></div>
+            <div class="field"><label>Galeri Tambahan (Koma)</label><input type="text" id="product-gallery" placeholder="img1.jpg, img2.jpg"></div>
+            <div class="field"><label>Deskripsi Singkat</label><input type="text" id="product-short-desc" placeholder="Tampil ringkas di kartu"></div>
+            <div class="field"><label>Deskripsi Lengkap</label><textarea id="product-description" rows="3" placeholder="Penjelasan detail..."></textarea></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <label style="font-weight:700; font-size:0.9rem; color:var(--text);">Spesifikasi Produk</label>
+            <button type="button" id="add-spec-btn" class="btn btn-outline btn-sm">+ Tambah Spesifikasi</button>
+          </div>
+          <div id="specs-container"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Produk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabaseClient.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/vendor/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../js/admin-lib.js"></script>
+<script src="../js/shipping.js"></script>
+<script src="../js/admin.js"></script>
+<script src="../js/admin-pro.js"></script>
+<script src="../js/admin-ship.js"></script>
+<script src="../js/admin-complaints.js"></script>
+<script src="../js/admin-coupons.js"></script>
+</body>
+</html>

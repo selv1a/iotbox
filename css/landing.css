@@ -1,0 +1,52 @@
+/* Landing IOTBOX (hero, kategori, keunggulan, CTA). Header/menu/kursor/pop-up ada di site.css */
+html { scroll-behavior: smooth; }
+
+/* ---------- Hero ---------- */
+.l-runway { height: 340vh; position: relative; }
+.l-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.l-blob { position: absolute; left: 6vw; bottom: 0; width: 88vw; height: 66vh; color: var(--c-mar); }
+.l-blob-text { position: absolute; left: 0; bottom: 20vh; z-index: 1; white-space: nowrap; font: 500 clamp(6rem, 17vw, 17rem) var(--display); line-height: 1; color: var(--c-or); transform: translateX(0) rotate(-6deg); transform-origin: 0 100%; will-change: transform; pointer-events: none; }
+.l-orbit { position: absolute; left: 0; right: 0; top: 50vh; height: 40vh; z-index: 2; }
+.l-wheel { position: absolute; left: 50%; top: 0; width: calc(var(--R) * 2); height: calc(var(--R) * 2); margin-left: calc(var(--R) * -1); transform: rotate(calc(var(--rot, 0) * 1deg)); will-change: transform; }
+.l-item { position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 1.28); margin: calc(var(--w) * -0.64) 0 0 calc(var(--w) * -0.5); display: block; cursor: pointer; transform: rotate(calc(var(--a) * 1deg)) translateY(calc(var(--R) * -1)) rotate(calc((var(--a) + var(--rot, 0)) * -1deg + var(--tilt, 0) * 1deg)) scale(var(--sc, 1)); will-change: transform; }
+.l-card { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.l-card img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.35s; filter: drop-shadow(0 22px 24px rgba(20, 0, 6, 0.45)) drop-shadow(0 0 16px rgba(255, 243, 232, 0.3)); }
+.l-item:hover .l-card img, .l-item:focus-visible .l-card img { transform: scale(1.1) rotate(-4deg); filter: drop-shadow(0 28px 30px rgba(20, 0, 6, 0.5)) drop-shadow(0 0 26px rgba(255, 243, 232, 0.55)); }
+.l-item:focus-visible { outline: none; }
+.l-arrow { position: absolute; bottom: 4vh; z-index: 6; width: 46px; height: 46px; border-radius: 50%; border: 1.3px solid rgba(255, 243, 232, 0.7); background: transparent; color: var(--c-bg); font-size: 1.1rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.l-arrow:hover { background: var(--c-bg); color: var(--c-mar); }
+.l-prev { left: 8vw; } .l-next { right: 8vw; }
+.l-hint { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); margin: 0; z-index: 6; color: var(--c-bg); font: 600 0.72rem var(--sans); letter-spacing: 0.18em; transition: opacity 0.4s; }
+.l-foot-left { position: absolute; left: 34px; top: 50%; margin: 0; z-index: 5; font: 500 0.66rem var(--sans); letter-spacing: 0.16em; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); }
+
+/* ---------- Seksi bawah ---------- */
+.l-sec { max-width: 1180px; margin: 0 auto; padding: 110px 28px 30px; }
+.l-kicker { margin: 0 0 10px; color: var(--c-or); font: 700 0.78rem var(--sans); letter-spacing: 0.22em; }
+.l-h2 { margin: 0 0 40px; font: 600 clamp(2rem, 4.6vw, 3.8rem) var(--display); letter-spacing: -0.01em; line-height: 1.08; max-width: 15em; }
+.l-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.l-cat { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 190px; padding: 26px; border-radius: 24px; background: #fff; box-shadow: 0 1px 0 rgba(122, 34, 48, 0.08), 0 10px 30px rgba(122, 34, 48, 0.06); transition: transform 0.25s, box-shadow 0.25s; }
+.l-cat:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 18px 40px rgba(122, 34, 48, 0.16); }
+.l-cat b { font: 600 1.6rem var(--display); }
+.l-cat span { font-size: 0.95rem; line-height: 1.4; opacity: 0.85; }
+.l-cat em { margin-top: auto; align-self: flex-start; font: 700 0.78rem var(--sans); font-style: normal; letter-spacing: 0.1em; color: var(--c-or); }
+.l-why { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 36px; border-top: 1.5px solid var(--c-mar); padding-top: 34px; }
+.l-why i { display: block; margin-bottom: 14px; font: 500 3.4rem var(--display); font-style: normal; color: var(--c-or); }
+.l-why h3 { margin: 0 0 10px; font: 600 1.45rem var(--display); }
+.l-why p { margin: 0; line-height: 1.6; }
+.l-cta { margin: 110px 28px 0; padding: 70px 40px; border-radius: 36px; background: var(--c-mar); color: var(--c-bg); text-align: center; }
+.l-cta h2 { margin: 0 0 18px; font: 500 clamp(2.8rem, 9vw, 7rem) var(--display); line-height: 0.95; color: var(--c-or); }
+.l-cta p { max-width: 34em; margin: 0 auto 28px; line-height: 1.6; }
+.l-cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.l-btn { display: inline-block; padding: 15px 30px; border-radius: 999px; background: var(--c-or); color: #fff; font: 800 0.88rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; transition: transform 0.2s; }
+.l-btn:hover { transform: translateY(-3px); }
+.l-btn-line { background: transparent; color: var(--c-bg); border: 1.5px solid var(--c-bg); }
+
+@media (max-width: 860px) {
+  .l-blob { left: 0; width: 100vw; height: 60vh; }
+  .l-blob-text { bottom: 24vh; }
+  .l-orbit { top: 46vh; }
+  .l-arrow { width: 40px; height: 40px; bottom: 5vh; }
+  .l-prev { left: 5vw; } .l-next { right: 5vw; }
+  .l-foot-left { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

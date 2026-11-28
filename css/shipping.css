@@ -1,0 +1,12 @@
+.sp-search { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.sp-q { flex: 1 1 220px; min-width: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font: inherit; }
+.sp-results { border: 1px solid var(--border); border-radius: 10px; background: #fff; margin-bottom: 8px; max-height: 190px; overflow-y: auto; }
+.sp-results button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-bottom: 1px solid #f1f1f4; background: none; font: inherit; font-size: 0.86rem; cursor: pointer; }
+.sp-results button:hover { background: #fff3e8; }
+.sp-results .sp-none { padding: 10px 12px; font-size: 0.86rem; color: var(--text-muted); }
+.sp-map { height: 290px; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; z-index: 1; }
+.sp-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+.sp-fail { padding: 30px; text-align: center; color: #dc2626; font-size: 0.9rem; }
+.ship-info { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #111; color: #fff; font-size: 0.88rem; line-height: 1.55; }
+.ship-info b { color: #c8f169; }
+.ship-info .bad { color: #fca5a5; }

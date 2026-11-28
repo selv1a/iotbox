@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IOTBOX — Komponen IoT untuk Proyekmu</title>
+<meta name="description" content="Sensor, mikrokontroler, dan modul IoT dengan spesifikasi jelas, stok transparan, dan pembayaran scan QR.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shop-store.css">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+</head>
+<body class="sx-page page-loaded has-l-top" style="opacity:1">
+
+<nav class="sx-catnav" aria-label="Kategori produk">
+  <div class="sx-wrap sx-bar">
+    <div id="category-chips"></div>
+    <label class="sx-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="text" id="search-input" placeholder="Cari produk" aria-label="Cari produk">
+    </label>
+  </div>
+</nav>
+
+<main class="sx-section" id="produk">
+  <div class="sx-wrap">
+    <div class="sx-section-head">
+      <div class="sx-tools">
+        <span id="result-count">— produk</span>
+        <select id="sort-select" class="filter-sort" aria-label="Urutkan produk">
+          <option value="newest">Terbaru</option>
+          <option value="price_asc">Harga: Rendah ke Tinggi</option>
+          <option value="price_desc">Harga: Tinggi ke Rendah</option>
+          <option value="rating">Rating Tertinggi</option>
+        </select>
+      </div>
+    </div>
+    <div class="sx-filters" id="sx-filters" role="group" aria-label="Filter produk">
+      <div class="sx-f-price">
+        <label>Harga min (Rp) <input type="number" id="price-min" min="0" step="1000" inputmode="numeric" placeholder="0"></label>
+        <span aria-hidden="true">–</span>
+        <label>Harga maks (Rp) <input type="number" id="price-max" min="0" step="1000" inputmode="numeric" placeholder="Tanpa batas"></label>
+      </div>
+      <div class="sx-f-quick">
+        <button type="button" data-price="-50000">&lt; 50rb</button>
+        <button type="button" data-price="50000-150000">50rb – 150rb</button>
+        <button type="button" data-price="150000-">&gt; 150rb</button>
+      </div>
+      <label class="sx-check"><input type="checkbox" id="only-stock"> Stok tersedia</label>
+      <label class="sx-check"><input type="checkbox" id="only-wish"> ♥ Favorit saja (<span id="wish-count">0</span>)</label>
+      <button type="button" class="sx-reset" id="filter-reset">Reset filter</button>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+</main>
+
+<footer class="sx-footer">
+  <div class="sx-wrap">
+    <div>
+      <a href="index.html" class="sx-logo">IOTBOX</a>
+      <p>Toko komponen IoT untuk pelajar, hobiis, dan maker yang ingin ide mereka cepat jadi nyata.</p>
+    </div>
+    <div>
+      <h4>BELANJA</h4>
+      <a href="#produk">Semua Produk</a>
+      <a href="cart.html">Keranjang</a>
+      <a href="orders.html">Pesanan Saya</a>
+    </div>
+    <div>
+      <h4>BANTUAN</h4>
+      <a href="keluhan.html">Kirim Keluhan</a>
+      <a href="faq.html">FAQ</a>
+      <a href="login.html">Masuk</a>
+      <a href="signup.html">Daftar</a>
+    </div>
+    <div>
+      <h4>TENTANG</h4>
+      <a href="tentang.html">Tentang IOTBOX</a>
+      <a href="privasi.html">Kebijakan Privasi</a>
+    </div>
+  </div>
+  <div class="sx-copy">© 2026 IOTBOX. Dibuat untuk tugas E-Commerce.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+<script src="js/common.js"></script>
+<script src="js/wishlist.js"></script>
+<script src="js/catalog.js"></script>
+</body>
+</html>

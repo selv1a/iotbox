@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembayaran QR — IoTBox</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .pay-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pay-card { width: 100%; max-width: 420px; background: var(--surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-card); text-align: center; }
+  .pay-brand { font-weight: 800; font-size: 1.1rem; margin-bottom: 2px; }
+  .pay-sim { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fef3c7; color: #92400e; margin-bottom: 18px; }
+  .pay-total { font-family: var(--font-mono); font-size: 2rem; font-weight: 800; color: var(--accent-strong); margin: 4px 0 2px; }
+  .pay-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px; }
+  .pay-items { text-align: left; font-size: 0.88rem; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); padding: 10px 0; margin-bottom: 18px; }
+  .pay-items div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+  .pay-icon { font-size: 3rem; margin-bottom: 8px; }
+  .pay-note { font-size: 0.74rem; color: var(--text-faint); margin-top: 14px; }
+  .btn-pay { padding: 14px 20px; font-size: 1rem; }
+</style>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+</head>
+<body class="page-loaded" style="opacity:1">
+<div class="pay-wrap"><div class="pay-card" id="pay-card"><div class="pay-icon">⏳</div><p>Memuat pesanan…</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script>
+(function () {
+  const card = document.getElementById('pay-card');
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get('o'), token = qs.get('t');
+  const rp = (n) => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const head = '<div class="pay-brand">IOTBOX Pay</div><div class="pay-sim">MODE SIMULASI — tidak ada uang sungguhan</div>';
+
+  function state(icon, title, text) {
+    card.innerHTML = head + '<div class="pay-icon">' + icon + '</div><h3 style="margin-bottom:6px">' + title + '</h3><p class="pay-meta">' + text + '</p>';
+  }
+
+  function show(o) {
+    if (o.status === 'paid' || o.status === 'shipped' || o.status === 'completed') return state('✅', 'Pembayaran Berhasil', 'Pesanan #' + String(o.id).slice(0, 8).toUpperCase() + ' sudah dibayar. Kamu bisa kembali ke halaman checkout.');
+    if (o.status === 'cancelled') return state('⌛', 'Pesanan Dibatalkan / Kedaluwarsa', 'Batas waktu pembayaran 30 menit sudah lewat. Silakan buat pesanan baru.');
+
+    const items = (o.items || []).map((i) => '<div><span>' + esc(i.name || 'Produk') + ' × ' + i.qty + '</span><span>' + rp(i.qty * i.price) + '</span></div>').join('');
+    card.innerHTML = head +
+      '<div class="pay-meta">Total pembayaran</div><div class="pay-total">' + rp(o.total) + '</div>' +
+      '<div class="pay-meta">Pesanan #' + String(o.id).slice(0, 8).toUpperCase() + '</div>' +
+      '<div class="pay-items">' + items + '</div>' +
+      '<button class="btn btn-primary btn-block btn-pay" id="pay-btn">Bayar ' + rp(o.total) + '</button>' +
+      '<p class="pay-note">Ini simulasi untuk keperluan tugas. Menekan tombol hanya mengubah status pesanan menjadi Dibayar.</p>';
+    document.getElementById('pay-btn').addEventListener('click', pay);
+  }
+
+  async function pay() {
+    const btn = document.getElementById('pay-btn');
+    btn.disabled = true; btn.textContent = 'Memproses…';
+    const { data, error } = await supabaseClient.rpc('pay_qr_order', { p_order: id, p_token: token });
+    if (error) { btn.disabled = false; btn.textContent = 'Coba lagi'; alert('Gagal: ' + error.message); return; }
+    if (data === 'ok' || data === 'paid') return state('✅', 'Pembayaran Berhasil', 'Terima kasih! Halaman checkout di perangkat lain akan otomatis diperbarui.');
+    if (data === 'expired') return state('⌛', 'Kedaluwarsa', 'Batas waktu pembayaran 30 menit sudah lewat. Silakan buat pesanan baru.');
+    state('⚠️', 'Tidak bisa diproses', 'Status pesanan: ' + esc(data));
+  }
+
+  (async function init() {
+    if (!id || !token) return state('⚠️', 'Link tidak valid', 'Scan ulang QR dari halaman checkout.');
+    const { data, error } = await supabaseClient.rpc('get_qr_order', { p_order: id, p_token: token });
+    if (error) return state('⚠️', 'Gagal memuat', 'Pastikan pembayaran_qr.sql sudah dijalankan di Supabase. (' + esc(error.message) + ')');
+    if (!data) return state('⚠️', 'Pesanan tidak ditemukan', 'QR tidak valid atau sudah tidak berlaku.');
+    show(data);
+  })();
+})();
+</script>
+</body>
+</html>

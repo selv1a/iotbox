@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kebijakan Privasi — IOTBOX</title>
+<meta name="description" content="Data apa yang dikumpulkan IOTBOX dan bagaimana data itu dipakai.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="pg page-loaded has-l-top" style="opacity:1">
+
+<main class="pg-main">
+  <p class="pg-kicker">Privasi</p>
+  <h1>Kebijakan Privasi.</h1>
+  <p class="pg-lead">Halaman ini menjelaskan data apa yang IOTBOX simpan dan untuk apa. IOTBOX adalah proyek tugas kuliah, jadi isinya ditulis ringkas dan apa adanya.</p>
+
+  <h2>Data yang kami simpan</h2>
+  <ul>
+    <li><b>Akun:</b> nama, email, dan kata sandi (kata sandi disimpan terenkripsi oleh layanan autentikasi Supabase, bukan oleh kami).</li>
+    <li><b>Alamat:</b> alamat pengiriman dan titik lokasi di peta, bila kamu memilih menyimpannya ke akun.</li>
+    <li><b>Pesanan:</b> produk, jumlah, total, status, metode bayar, kode promo yang dipakai, dan nomor resi.</li>
+    <li><b>Ulasan dan keluhan</b> yang kamu kirim, beserta balasan admin.</li>
+  </ul>
+
+  <h2>Untuk apa data dipakai</h2>
+  <p>Hanya untuk menjalankan toko: memproses dan mengirim pesanan, menghitung ongkir, menampilkan riwayat pesanan, dan menanggapi keluhan. Data tidak dijual kepada pihak lain.</p>
+
+  <h2>Data di perangkatmu</h2>
+  <p>Isi tas belanja dan daftar favorit disimpan di browser (localStorage) dan tidak dikirim ke server sampai kamu membuat pesanan. Menghapus data browser akan menghapusnya.</p>
+
+  <h2>Layanan pihak ketiga</h2>
+  <ul>
+    <li><b>Supabase</b> menyimpan database dan menangani login.</li>
+    <li><b>OpenStreetMap</b> menampilkan peta dan mencari alamat. Saat kamu mencari alamat atau memilih titik, koordinat atau kata kunci itu dikirim ke layanan tersebut. Fitur &ldquo;Lokasi saya&rdquo; hanya berjalan bila kamu mengizinkan browser.</li>
+    <li><b>Google Fonts</b> memuat huruf halaman.</li>
+  </ul>
+
+  <h2>Siapa yang bisa melihat datamu</h2>
+  <p>Pesananmu hanya bisa dibaca olehmu dan admin toko. Admin melihat data pesanan dan alamat untuk keperluan pengiriman.</p>
+
+  <h2>Pertanyaan atau permintaan data</h2>
+  <p>Untuk bertanya soal datamu atau meminta perubahan, kirim lewat <a href="keluhan.html">formulir keluhan</a>.</p>
+
+  <p class="pg-updated">Terakhir diperbarui: November 2026.</p>
+</main>
+
+<footer class="pg-footer">
+  <span>© 2026 IOTBOX. Dibuat untuk tugas E-Commerce.</span>
+  <nav aria-label="Tautan bawah"><a href="tentang.html">Tentang</a><a href="faq.html">FAQ</a><a href="privasi.html">Privasi</a><a href="keluhan.html">Bantuan</a></nav>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

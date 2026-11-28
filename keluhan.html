@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keluhan — IoTBox</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .kl-wrap { max-width: 760px; margin: 0 auto; padding: 32px 0 60px; }
+  .kl-card { background: var(--surface, rgba(255,255,255,.58)); border: 1px solid var(--border, rgba(207,69,21,.16)); border-radius: 20px; padding: 22px; margin-bottom: 20px; }
+  .kl-card h2, .kl-card h3 { margin: 0 0 6px; }
+  .kl-sub { color: var(--text-muted, #6b3a42); font-size: .9rem; margin: 0 0 18px; }
+  .kl-field { margin-bottom: 14px; }
+  .kl-field label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 6px; }
+  .kl-field select, .kl-field input, .kl-field textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border, rgba(207,69,21,.2)); background: var(--surface-2, rgba(255,255,255,.6)); color: inherit; font: inherit; }
+  .kl-field textarea { min-height: 120px; resize: vertical; }
+  .kl-count { text-align: right; font-size: .72rem; color: var(--text-muted, #6b3a42); margin-top: 4px; }
+  .kl-item { border-top: 1px solid var(--border, rgba(207,69,21,.14)); padding: 16px 0; }
+  .kl-item:first-child { border-top: 0; padding-top: 0; }
+  .kl-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .kl-meta { font-size: .78rem; color: var(--text-muted, #6b3a42); margin: 2px 0 8px; }
+  .kl-msg { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+  .kl-reply { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft, rgba(232,80,28,.14)); font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .kl-reply strong { display: block; font-size: .76rem; margin-bottom: 3px; }
+  .kl-st { padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+  .kl-st-open { background: #fee2e2; color: #991b1b; } .kl-st-in_progress { background: #fef3c7; color: #92400e; } .kl-st-resolved { background: #d1fae5; color: #065f46; }
+  .kl-empty { text-align: center; padding: 28px 10px; color: var(--text-muted, #6b3a42); font-size: .9rem; }
+</style>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+</head>
+<body class="has-l-top">
+
+
+<main class="container kl-wrap">
+  <div id="kl-guest" class="kl-card" hidden>
+    <h2>Masuk dulu untuk mengirim keluhan</h2>
+    <p class="kl-sub">Keluhan terhubung ke akunmu supaya admin bisa membalas dan kamu bisa memantau statusnya.</p>
+    <a href="login.html" class="btn btn-primary">Masuk</a>
+  </div>
+
+  <div id="kl-app" hidden>
+    <section class="kl-card">
+      <h2>Kirim Keluhan</h2>
+      <p class="kl-sub">Ada masalah dengan pesanan atau produk? Ceritakan di sini, admin akan menanggapi.</p>
+      <form id="kl-form" novalidate>
+        <div class="kl-field"><label for="kl-cat">Jenis keluhan</label>
+          <select id="kl-cat">
+            <option value="produk_rusak">Produk rusak / tidak sesuai</option>
+            <option value="pengiriman">Pengiriman</option>
+            <option value="pembayaran">Pembayaran</option>
+            <option value="lainnya">Lainnya</option>
+          </select></div>
+        <div class="kl-field"><label for="kl-order">Pesanan terkait (opsional)</label>
+          <select id="kl-order"><option value="">Tidak terkait pesanan tertentu</option></select></div>
+        <div class="kl-field"><label for="kl-subject">Judul singkat</label>
+          <input id="kl-subject" maxlength="120" placeholder="mis. Sensor DHT11 tidak berfungsi" autocomplete="off"></div>
+        <div class="kl-field"><label for="kl-message">Ceritakan masalahnya</label>
+          <textarea id="kl-message" maxlength="2000" placeholder="Jelaskan sedetail mungkin."></textarea>
+          <div class="kl-count"><span id="kl-n">0</span>/2000</div></div>
+        <button type="submit" class="btn btn-primary" id="kl-send">Kirim Keluhan</button>
+      </form>
+    </section>
+
+    <section class="kl-card">
+      <h3>Keluhan Saya</h3>
+      <p class="kl-sub">Status dan balasan admin muncul di sini.</p>
+      <div id="kl-list"><div class="kl-empty">Memuat...</div></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+<script src="js/common.js"></script>
+<script src="js/keluhan.js"></script>
+</body>
+</html>

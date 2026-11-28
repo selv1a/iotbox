@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akun Saya — IOTBOX</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/akun.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/shipping.css">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+</head>
+<body class="page-loaded has-l-top" style="opacity:1">
+
+<main class="container ak-wrap" id="ak-main" hidden>
+  <div class="ak-head">
+    <div class="ak-avatar" id="ak-avatar">?</div>
+    <div><h1 id="ak-name">Akun Saya</h1><p id="ak-sub"></p></div>
+  </div>
+
+  <div class="ak-stats">
+    <a class="ak-stat" href="orders.html"><b id="st-orders">0</b><span>Total pesanan</span></a>
+    <a class="ak-stat" href="orders.html"><b id="st-pending">0</b><span>Menunggu pembayaran</span></a>
+    <a class="ak-stat" href="#" data-goto="keluhan"><b id="st-open">0</b><span>Keluhan aktif</span></a>
+  </div>
+
+  <div class="ak-layout">
+    <div class="ak-tabs" role="tablist">
+      <button class="ak-tab active" data-tab="profil">Profil</button>
+      <button class="ak-tab" data-tab="keamanan">Keamanan</button>
+      <button class="ak-tab" data-tab="keluhan">Keluhan Saya</button>
+    </div>
+
+    <div>
+      <section class="ak-card" id="tab-profil">
+        <h2>Profil</h2>
+        <p class="ak-sub">Data ini dipakai untuk akunmu. Username bersifat unik.</p>
+        <div class="ak-row">
+          <div class="ak-field"><label for="f-name">Nama lengkap</label><input id="f-name" maxlength="80"></div>
+          <div class="ak-field"><label for="f-username">Username</label><input id="f-username" maxlength="20" placeholder="contoh: rahimah_01" autocapitalize="off"><small>3–20 karakter: huruf kecil, angka, titik, garis bawah.</small></div>
+        </div>
+        <div class="ak-row">
+          <div class="ak-field"><label for="f-email">Email</label><input id="f-email" readonly></div>
+          <div class="ak-field"><label for="f-phone">No. HP</label><input id="f-phone" type="tel" maxlength="20" placeholder="08xxxxxxxxxx"></div>
+        </div>
+        <div class="ak-field"><label for="f-address">Alamat lengkap</label><textarea id="f-address" rows="3" maxlength="300" placeholder="Jalan, nomor rumah, RT/RW, patokan"></textarea></div>
+        <div class="ak-field"><label>Titik lokasi pengantaran</label>
+          <div id="ak-picker"></div>
+          <div class="ship-info" id="ak-ship-info">Tentukan titik di peta agar ongkir dan estimasi tiba bisa dihitung.</div>
+        </div>
+        <button class="btn btn-primary" id="btn-save-profile">Simpan Profil</button>
+        <div class="ak-msg" id="msg-profile"></div>
+      </section>
+
+      <section class="ak-card" id="tab-keamanan" hidden>
+        <h2>Keamanan</h2>
+        <p class="ak-sub">Ganti password akunmu. Minimal 6 karakter.</p>
+        <div class="ak-field"><label for="p-old">Password saat ini</label><input id="p-old" type="password" autocomplete="current-password"></div>
+        <div class="ak-row">
+          <div class="ak-field"><label for="p-new">Password baru</label><input id="p-new" type="password" autocomplete="new-password"></div>
+          <div class="ak-field"><label for="p-new2">Ulangi password baru</label><input id="p-new2" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="ak-actions">
+          <button class="btn btn-primary" id="btn-save-pass">Ganti Password</button>
+          <button class="btn btn-outline" id="btn-logout">Keluar dari akun</button>
+        </div>
+        <div class="ak-msg" id="msg-pass"></div>
+      </section>
+
+      <section class="ak-card" id="tab-keluhan" hidden>
+        <h2>Keluhan Saya</h2>
+        <p class="ak-sub">Pantau status keluhanmu dan balasan dari admin.</p>
+        <div class="ak-actions" style="margin:0 0 16px"><a class="btn btn-primary btn-sm" href="keluhan.html">+ Buat keluhan baru</a></div>
+        <div class="ak-list" id="ak-complaints"><div class="ak-empty">Memuat…</div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="container"><p>&copy; 2026 IOTBOX. Dibuat untuk tugas E-Commerce.</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+<script src="js/common.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/shipping.js"></script>
+<script src="js/akun.js"></script>
+</body>
+</html>

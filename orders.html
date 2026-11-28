@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesanan Saya — IoTBox</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+</head>
+<body class="has-l-top">
+
+
+<main class="container" style="padding: 32px 0 60px; max-width: 760px;">
+  <h2 style="margin-bottom:4px;">Riwayat Pesanan Saya</h2>
+  <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:24px;">Daftar transaksi pesanan kamu yang tersimpan di sistem.</p>
+  <div id="orders-container">
+    <div style="text-align: center; padding: 40px; color: var(--text-muted);">Memuat riwayat pesanan...</div>
+  </div>
+</main>
+
+<footer class="container">
+  <span>© 2026 IoTBox. Dibuat untuk tugas E-Commerce. · <a href="faq.html">FAQ</a> · <a href="privasi.html">Privasi</a></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shipping.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('orders-container');
+  const rp = (n) => (typeof formatRupiah === 'function' ? formatRupiah(n) : 'Rp ' + Number(n).toLocaleString('id-ID'));
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const STATUS = {
+    pending:   { t: 'Menunggu Pembayaran', c: '#92400e', b: '#fef3c7', step: 0 },
+    paid:      { t: 'Dibayar',            c: '#166534', b: '#dcfce7', step: 1 },
+    shipped:   { t: 'Sedang Dikirim',     c: '#1e40af', b: '#dbeafe', step: 2 },
+    completed: { t: 'Selesai',            c: '#15803d', b: '#f0fdf4', step: 3 },
+    cancelled: { t: 'Dibatalkan',         c: '#991b1b', b: '#fef2f2', step: -1 },
+  };
+  const STEPS = ['Dibuat', 'Dibayar', 'Dikirim', 'Selesai'];
+  let uid = null;
+
+  const timeline = (st) => {
+    if (st.step < 0) return '';
+    return '<div style="display:flex; align-items:center; margin:2px 0 16px;">' + STEPS.map((label, i) => {
+      const done = i <= st.step;
+      return '<div style="display:flex; flex-direction:column; align-items:center; gap:4px; min-width:56px;">' +
+        '<span style="width:14px; height:14px; border-radius:50%; background:' + (done ? '#e8501c' : '#fff') + '; border:2px solid ' + (done ? '#e8501c' : '#d6b3a6') + ';"></span>' +
+        '<span style="font-size:0.7rem; font-weight:' + (done ? 700 : 500) + '; color:' + (done ? '#7a2230' : '#a3837c') + ';">' + label + '</span></div>' +
+        (i < STEPS.length - 1 ? '<span style="flex:1; height:2px; margin:0 2px 16px; background:' + (i < st.step ? '#e8501c' : '#ead3c8') + ';"></span>' : '');
+    }).join('') + '</div>';
+  };
+
+  const card = (ord) => {
+    const st = STATUS[(ord.status || '').toLowerCase()] || { t: ord.status, c: '#475569', b: '#f1f5f9', step: 0 };
+    const items = (ord.order_items || []).map((it) => '<div style="display:flex; justify-content:space-between; gap:10px; margin:6px 0; font-size:0.9rem;"><span>' + esc(it.products && it.products.name || 'Produk IoT') + ' (x' + it.qty + ')</span><b>' + rp(it.price * it.qty) + '</b></div>').join('');
+    const fee = Number(ord.shipping_fee) || 0;
+    const sub = ord.subtotal != null ? Number(ord.subtotal) : ord.total - fee;
+    const ship = ord.shipping_address ? '<div style="font-size:0.84rem; background:#fff8f2; border-radius:10px; padding:10px 12px; margin:12px 0;">' +
+      '<div>📍 ' + esc(ord.shipping_address) + '</div>' +
+      '<div style="margin-top:4px; opacity:0.85;">Jarak ' + esc(ord.distance_km) + ' km' + (ord.eta_min && window.Shipping && st.step >= 0 && st.step < 3 ? ' · Estimasi tiba <b>' + Shipping.etaText(ord.eta_min, ord.eta_max, ord.created_at) + '</b>' : '') + '</div>' +
+      (ord.tracking_no ? '<div style="margin-top:6px;">🚚 No. resi: <b style="font-family:var(--font-mono); letter-spacing:0.04em;">' + esc(ord.tracking_no) + '</b></div>' : '') + '</div>' : '';
+    const acts = [];
+    if (ord.status === 'pending' && ord.payment_method === 'qr') acts.push('<a href="checkout.html?order=' + esc(ord.id) + '" class="btn btn-primary btn-sm">Lanjut Bayar (Scan QR)</a>');
+    if (ord.status === 'pending') acts.push('<button class="btn btn-outline btn-sm" data-act="cancel" data-id="' + esc(ord.id) + '">Batalkan Pesanan</button>');
+    if (ord.status === 'shipped') acts.push('<button class="btn btn-primary btn-sm" data-act="received" data-id="' + esc(ord.id) + '">✓ Pesanan Diterima</button>');
+    if (ord.status !== 'pending' && ord.status !== 'cancelled') acts.push('<a href="keluhan.html?order=' + esc(ord.id) + '" class="btn btn-outline btn-sm">Ada kendala? Kirim keluhan</a>');
+    return '<div class="order-card" style="border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; background:#fff;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #f3e3d9; padding-bottom:10px; margin-bottom:14px;">' +
+        '<div><div style="font-weight:700;">ORD-#' + esc(String(ord.id).slice(0, 8).toUpperCase()) + '</div><div style="font-size:0.8rem; opacity:0.7;">' + esc(new Date(ord.created_at).toLocaleString('id-ID')) + '</div></div>' +
+        '<span style="background:' + st.b + '; color:' + st.c + '; padding:5px 14px; border-radius:99px; font-weight:700; font-size:0.82rem;">' + st.t + '</span></div>' +
+      timeline(st) +
+      '<div>' + (items || '<div style="opacity:0.6; font-size:0.85rem;">Detail produk tersimpan</div>') + '</div>' + ship +
+      (acts.length ? '<div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">' + acts.join('') + '</div>' : '') +
+      '<div style="border-top:1px solid #f3e3d9; padding-top:10px; margin-top:10px; font-size:0.88rem;">' +
+        (ord.shipping_address ? '<div style="display:flex; justify-content:space-between;"><span>Subtotal</span><span>' + rp(sub) + '</span></div><div style="display:flex; justify-content:space-between;"><span>Ongkir</span><span>' + (fee ? rp(fee) : 'GRATIS') + '</span></div>' : '') +
+        (Number(ord.discount) > 0 ? '<div style="display:flex; justify-content:space-between; color:#15803d;"><span>Diskon' + (ord.coupon_code ? ' (' + esc(ord.coupon_code) + ')' : '') + '</span><span>-' + rp(ord.discount) + '</span></div>' : '') +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;"><b>Total Bayar</b><b style="font-size:1.15rem; color:var(--accent-strong);">' + rp(ord.total) + '</b></div></div></div>';
+  };
+
+  async function load() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) { container.innerHTML = '<div class="empty-state"><div class="icon">🔒</div>Silakan login untuk melihat riwayat pesanan.<br><br><a href="login.html" class="btn btn-primary btn-sm">Masuk</a></div>'; return; }
+    uid = session.user.id;
+    try {
+      const { data: orders, error } = await supabaseClient.from('orders').select('*, order_items ( qty, price, products ( name ) )').eq('user_id', uid).order('created_at', { ascending: false });
+      if (error) throw error;
+      if (!orders || !orders.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📦</div>Belum ada transaksi.<br><br><a href="shop.html" class="btn btn-primary btn-sm">Mulai Belanja</a></div>'; return; }
+      container.innerHTML = orders.map(card).join('');
+    } catch (err) {
+      console.error('Error load orders:', err);
+      container.innerHTML = '<div class="empty-state" style="color:#ef4444;">Gagal memuat riwayat pesanan. Silakan refresh halaman.</div>';
+    }
+  }
+
+  container.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    if (act === 'cancel' && !confirm('Batalkan pesanan ini? Stok akan dikembalikan.')) return;
+    if (act === 'received' && !confirm('Pesanan sudah kamu terima dengan baik?')) return;
+    b.disabled = true;
+    const { data, error } = await supabaseClient.rpc(act === 'cancel' ? 'cancel_my_order' : 'confirm_received', { p_order: id });
+    if (error || data === false) { b.disabled = false; alert(error ? 'Gagal: ' + error.message + ' (sudah menjalankan pesanan_pelanggan.sql?)' : 'Status pesanan sudah berubah, muat ulang halaman.'); return load(); }
+    if (window.Site) Site.toast(act === 'cancel' ? 'Pesanan dibatalkan.' : 'Terima kasih! Pesanan ditandai selesai.');
+    load();
+  });
+
+  load();
+});
+</script>
+</body>
+</html>

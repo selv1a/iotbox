@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>IOTBOX — Komponen untuk ide terhubung</title>
+  <meta name="description" content="IOTBOX: sensor, mikrokontroler, dan modul IoT dengan spesifikasi jelas, stok transparan, dan pembayaran scan QR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+</head>
+<body class="l-page">
+
+<header class="l-top" id="l-top">
+  <div class="l-top-left"><a class="l-pill" href="shop.html">Katalog <span aria-hidden="true">→</span></a></div>
+  <a class="l-badge" href="index.html" aria-label="IOTBOX, beranda"><span>IOTBOX</span></a>
+  <div class="l-top-right">
+    <a class="l-bag" href="cart.html" aria-label="Tas belanja">Tas <span class="l-bag-n" id="l-bag-n">0</span></a>
+    <button class="l-menu-btn" id="l-menu-btn" type="button" aria-expanded="false" aria-controls="l-menu">MENU <span class="l-bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<nav class="l-menu" id="l-menu" aria-label="Menu utama" hidden>
+  <button class="l-menu-close" id="l-menu-close" type="button">TUTUP ✕</button>
+  <ul>
+    <li><a href="shop.html">Katalog</a></li>
+    <li><a href="#kategori">Kategori</a></li>
+    <li><a href="#keunggulan">Keunggulan</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="tentang.html">Tentang</a></li>
+    <li><a href="keluhan.html">Bantuan</a></li>
+  </ul>
+  <div class="l-menu-auth" id="l-menu-auth">
+    <a href="login.html">Masuk</a><a href="signup.html" class="l-solid">Daftar</a>
+  </div>
+</nav>
+
+<!-- ================= HERO: panggung menempel; kumpulan komponen berputar mengikuti scroll ================= -->
+<section class="l-runway" id="hero">
+  <div class="l-stage">
+    <svg class="l-blob" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M150 70 Q190 0 270 0 H730 Q810 0 850 70 L985 330 Q1000 360 1000 390 V420 H0 V390 Q0 360 15 330 Z" fill="currentColor"/></svg>
+    <div class="l-blob-text" id="l-blob-text" aria-hidden="true">KOMPONEN UNTUK IDE TERHUBUNG · KOMPONEN UNTUK IDE TERHUBUNG</div>
+    <div class="l-orbit" id="l-orbit"><div class="l-wheel" id="l-wheel" role="list" aria-label="Komponen IoT pilihan"></div></div>
+    <button class="l-arrow l-prev" id="l-prev" type="button" aria-label="Komponen sebelumnya">←</button>
+    <button class="l-arrow l-next" id="l-next" type="button" aria-label="Komponen berikutnya">→</button>
+    <p class="l-hint" id="l-hint">SCROLL UNTUK MENJELAJAH</p>
+    <p class="l-foot-left">© IOTBOX · <a href="privasi.html">PRIVASI</a></p>
+  </div>
+</section>
+
+<!-- ================= KATEGORI ================= -->
+<section class="l-sec" id="kategori">
+  <p class="l-kicker">KATEGORI</p>
+  <h2 class="l-h2">Pilih sesuai kebutuhan proyekmu</h2>
+  <div class="l-cats" id="l-cats">
+    <a class="l-cat" href="shop.html?cat=Mikrokontroler" data-cat="Mikrokontroler"><b>Mikrokontroler</b><span>ESP32, Arduino, Raspberry Pi Pico W.</span><em data-count>—</em></a>
+    <a class="l-cat" href="shop.html?cat=Sensor" data-cat="Sensor"><b>Sensor</b><span>Suhu, jarak, gas, gerak, kelembapan tanah.</span><em data-count>—</em></a>
+    <a class="l-cat" href="shop.html?cat=Aktuator %26 Modul" data-cat="Aktuator & Modul"><b>Aktuator &amp; Modul</b><span>Relay, servo, RFID, driver motor.</span><em data-count>—</em></a>
+    <a class="l-cat" href="shop.html?cat=Komunikasi" data-cat="Komunikasi"><b>Komunikasi</b><span>GPS, Bluetooth, LoRa, GSM.</span><em data-count>—</em></a>
+    <a class="l-cat" href="shop.html?cat=Display" data-cat="Display"><b>Display</b><span>OLED, LCD I2C.</span><em data-count>—</em></a>
+    <a class="l-cat" href="shop.html?cat=Catu Daya" data-cat="Catu Daya"><b>Catu Daya</b><span>Step down, charger lithium, baterai.</span><em data-count>—</em></a>
+    <a class="l-cat" href="shop.html?cat=Aksesoris" data-cat="Aksesoris"><b>Aksesoris</b><span>Breadboard, kabel jumper.</span><em data-count>—</em></a>
+  </div>
+</section>
+
+<!-- ================= KEUNGGULAN ================= -->
+<section class="l-sec" id="keunggulan">
+  <p class="l-kicker">KENAPA IOTBOX</p>
+  <h2 class="l-h2">Beli komponen tanpa menebak-nebak</h2>
+  <div class="l-why">
+    <article><i>01</i><h3>Spesifikasi lengkap &amp; akurat</h3><p>Tegangan kerja, konsumsi arus, dan pemetaan pin ditulis jelas di setiap produk.</p></article>
+    <article><i>02</i><h3>Rating &amp; ulasan jelas</h3><p>Setiap produk punya rating dan ulasan jujur dari sesama pembuat, plus stok yang transparan.</p></article>
+    <article><i>03</i><h3>Bayar mudah, ongkir adil</h3><p>Scan QR untuk membayar. Ongkir dihitung dari jarak, dan gratis untuk belanja di atas Rp150.000.</p></article>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="l-cta">
+  <h2>MULAI<br>BERKARYA.</h2>
+  <p>Buat akun untuk menyimpan tas belanja, melacak pesanan, dan mengirim keluhan bila ada kendala.</p>
+  <div class="l-cta-actions"><a class="l-btn" href="signup.html">Daftar sekarang →</a><a class="l-btn l-btn-line" href="shop.html">Lihat semua komponen</a></div>
+</section>
+
+<footer class="l-footer"><span>© 2026 IOTBOX. Dibuat untuk tugas E-Commerce.</span><span><a href="tentang.html">Tentang</a> · <a href="faq.html">FAQ</a> · <a href="privasi.html">Privasi</a></span></footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/site.js"></script>
+<script src="js/landing.js"></script>
+</body>
+</html>

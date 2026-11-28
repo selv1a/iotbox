@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Detail Produk — IOTBOX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/product.css">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+</head>
+<body class="l-page">
+
+<header class="l-top" id="l-top">
+  <div class="l-top-left"><a class="l-pill" href="shop.html">Katalog <span aria-hidden="true">→</span></a></div>
+  <a class="l-badge" href="index.html" aria-label="IOTBOX, beranda"><span>IOTBOX</span></a>
+  <div class="l-top-right">
+    <a class="l-bag" href="cart.html" aria-label="Tas belanja">Tas <span class="l-bag-n" id="l-bag-n">0</span></a>
+    <button class="l-menu-btn" id="l-menu-btn" type="button" aria-expanded="false" aria-controls="l-menu">MENU <span class="l-bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<nav class="l-menu" id="l-menu" aria-label="Menu utama" hidden>
+  <button class="l-menu-close" id="l-menu-close" type="button">TUTUP ✕</button>
+  <ul>
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="shop.html">Katalog</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="tentang.html">Tentang</a></li>
+    <li><a href="keluhan.html">Bantuan</a></li>
+  </ul>
+  <div class="l-menu-auth" id="l-menu-auth"><a href="login.html">Masuk</a><a href="signup.html" class="l-solid">Daftar</a></div>
+</nav>
+
+<main id="pd-root">
+  <!-- 1. Hero: judul raksasa di belakang, produk miring yang berputar perlahan saat di-scroll -->
+  <section class="pd-runway" id="pd-runway">
+    <div class="pd-stage">
+      <h1 class="pd-title" id="pd-title"><span class="pd-t1">&nbsp;</span><span class="pd-t2"></span></h1>
+      <img class="pd-img" id="pd-img" alt="" decoding="async">
+      <p class="pd-side pd-left" id="pd-left"></p>
+      <p class="pd-side pd-right" id="pd-right"></p>
+      <span class="pd-dia" aria-hidden="true">◆</span>
+    </div>
+  </section>
+
+  <!-- 2. Deskripsi -->
+  <section class="pd-copy">
+    <p class="pd-lead" id="pd-lead"></p>
+    <p class="pd-desc" id="pd-desc"></p>
+    <span class="pd-diamond" aria-hidden="true"></span>
+  </section>
+
+  <!-- 3. Tips, spesifikasi, ketersediaan -->
+  <section class="pd-info">
+    <div><h3>TIPS PENGGUNAAN</h3><p id="pd-tips"></p></div>
+    <div><h3>SPESIFIKASI TEKNIS</h3><ul class="pd-specs" id="pd-specs"></ul></div>
+    <div><h3>KETERSEDIAAN</h3><div class="pd-chips" id="pd-chips"></div></div>
+  </section>
+
+  <!-- 4. Beli -->
+  <section class="pd-buy" id="pd-buy">
+    <div class="pd-buy-box">
+      <div>
+        <p class="pd-k">HARGA</p>
+        <p class="pd-price" id="pd-price">—</p>
+        <p class="pd-stock" id="pd-stock"></p>
+      </div>
+      <div class="pd-buy-actions">
+        <div class="pd-qty" aria-label="Jumlah"><button type="button" id="pd-minus" aria-label="Kurangi">−</button><span id="pd-qty">1</span><button type="button" id="pd-plus" aria-label="Tambah">+</button></div>
+        <button class="pd-wish" id="pd-wish" type="button" aria-pressed="false" aria-label="Simpan ke favorit">♡</button>
+        <button class="pd-btn" id="pd-add" type="button">+ Tambah ke Tas</button>
+        <button class="pd-btn pd-btn-line" id="pd-now" type="button">Pesan Sekarang</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Komponen lainnya -->
+  <section class="pd-others">
+    <h2>KOMPONEN IOT<br>LAINNYA</h2>
+    <div class="pd-grid" id="pd-grid"></div>
+  </section>
+
+  <!-- 6. Ulasan (paling bawah) -->
+  <section class="pd-reviews" id="pd-reviews">
+    <p class="pd-k">ULASAN PELANGGAN</p>
+    <div class="pd-rsum">
+      <div class="pd-rbig"><b id="pd-avg">0.0</b><span id="pd-stars">☆☆☆☆☆</span><small id="pd-rcount">0 ulasan</small></div>
+      <div class="pd-bars" id="pd-bars"></div>
+    </div>
+    <div class="pd-rlist" id="pd-rlist"></div>
+    <form class="pd-rform" id="pd-rform">
+      <h3>Tulis ulasan</h3>
+      <select id="pd-rate" aria-label="Rating"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+      <textarea id="pd-comment" rows="3" maxlength="500" placeholder="Bagaimana pengalamanmu dengan komponen ini?"></textarea>
+      <button class="pd-btn" type="submit">Kirim ulasan</button>
+    </form>
+  </section>
+</main>
+
+<div class="pd-bar" id="pd-bar" aria-hidden="true"><span class="pd-bar-name" id="pd-bar-name"></span><b id="pd-bar-price"></b><button class="pd-btn" id="pd-bar-add" type="button" tabindex="-1">+ Tas</button></div>
+
+<footer class="l-footer"><span>© 2026 IOTBOX. Dibuat untuk tugas E-Commerce.</span><span><a href="tentang.html">Tentang</a> · <a href="faq.html">FAQ</a> · <a href="privasi.html">Privasi</a></span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/site.js"></script>
+<script src="js/wishlist.js"></script>
+<script src="js/product.js"></script>
+</body>
+</html>

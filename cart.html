@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keranjang — IoTBox</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/header.css">
+</head>
+<body class="has-l-top">
+
+
+<main class="container" style="padding-top:36px; max-width:720px;">
+  <h1 style="margin-bottom:24px; font-size:1.6rem;">Keranjang Belanja</h1>
+
+  <div id="cart-list"></div>
+
+  <div id="cart-summary" class="cart-summary-box" style="margin-top:20px; display:flex; align-items:center; justify-content:space-between;">
+    <div>
+      <div style="color:var(--text-muted); font-size:0.85rem;">Total</div>
+      <div class="detail-price" id="cart-total" style="font-size:1.4rem;"></div>
+    </div>
+    <button class="btn btn-primary" id="checkout-btn">Lanjut ke Checkout</button>
+  </div>
+</main>
+
+<footer class="container">
+  <span>© 2026 IoTBox. Dibuat untuk tugas E-Commerce.</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/header.js"></script>
+<script src="js/site.js"></script>
+<script src="js/common.js"></script>
+<script src="js/cart.js"></script>
+</body>
+</html>
